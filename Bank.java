@@ -9,7 +9,7 @@ public class Bank {
     public Customer createCustomer(String fullName) {
         Customer customer = new Customer(fullName);
         customers.add(customer);
-        System.out.println("Created customer #" + customer.getId() + ": " + customer.getFullName());
+        System.out.println("Создан клиент #" + customer.getId());
         return customer;
     }
 
@@ -24,7 +24,7 @@ public class Bank {
         String number = "DB" + nextAccountId++;
         Account account = new DebitAccount(number, owner);
         accounts.add(account);
-        System.out.println("Opened debit account: " + number);
+        System.out.println("Открыт дебетовый счет: " + number);
         return account;
     }
 
@@ -32,7 +32,7 @@ public class Bank {
         String number = "CR" + nextAccountId++;
         Account account = new CreditAccount(number, owner, creditLimit);
         accounts.add(account);
-        System.out.println("Opened credit account: " + number + " (limit: " + creditLimit + ")");
+        System.out.println("Открыт кредитный счет: " + number + " (лимит: " + creditLimit + ")");
         return account;
     }
 
@@ -46,59 +46,67 @@ public class Bank {
     public boolean deposit(String accountNumber, double amount) {
         Account account = findAccount(accountNumber);
         if (account == null) {
-            transactions.add(new Transaction(TransactionType.DEPOSIT, amount, null, accountNumber, false, "Account not found"));
-            System.out.println("Deposit failed: account not found");
+            transactions.add(new Transaction(TransactionType.DEPOSIT, amount, null, accountNumber, false, "Счет не найден"));
+            System.out.println("Пополнение не удалось: счет не найден");
             return false;
         }
         boolean success = account.deposit(amount);
-        transactions.add(new Transaction(TransactionType.DEPOSIT, amount, null, accountNumber, success, success ? "OK" : "Invalid amount"));
-        if (success) System.out.println("Deposited " + amount + " to " + accountNumber);
+        String message = success ? "УСПЕШНО" : "Неверная сумма (<= 0)";
+        transactions.add(new Transaction(TransactionType.DEPOSIT, amount, null, accountNumber, success, message));
+        if (success) System.out.println("Пополнено " + amount + " на счет " + accountNumber);
+        else System.out.println("Пополнение не удалось: " + message);
         return success;
     }
 
     public boolean withdraw(String accountNumber, double amount) {
         Account account = findAccount(accountNumber);
         if (account == null) {
-            transactions.add(new Transaction(TransactionType.WITHDRAW, amount, accountNumber, null, false, "Account not found"));
-            System.out.println("Withdraw failed: account not found");
+            transactions.add(new Transaction(TransactionType.WITHDRAW, amount, accountNumber, null, false, "Счет не найден"));
+            System.out.println("Снятие не удалось: счет не найден");
             return false;
         }
         boolean success = account.withdraw(amount);
-        transactions.add(new Transaction(TransactionType.WITHDRAW, amount, accountNumber, null, success, success ? "OK" : "Insufficient funds"));
-        if (success) System.out.println("Withdrew " + amount + " from " + accountNumber);
+        String message = success ? "УСПЕШНО" : "Недостаточно средств";
+        transactions.add(new Transaction(TransactionType.WITHDRAW, amount, accountNumber, null, success, message));
+        if (success) System.out.println("Снято " + amount + " со счета " + accountNumber);
+        else System.out.println("Снятие не удалось: " + message);
         return success;
     }
 
-    public boolean transfer(String from, String to, double amount) {
+    public boolean transfer(String from, String toStr, double amount) {
         Account fromAccount = findAccount(from);
-        Account toAccount = findAccount(to);
+        Account toAccount = findAccount(toStr);
         if (fromAccount == null || toAccount == null || fromAccount == toAccount) {
-            transactions.add(new Transaction(TransactionType.TRANSFER, amount, from, to, false, "Invalid accounts"));
-            System.out.println("Transfer failed: invalid accounts");
+            String message = "Неверные счета";
+            transactions.add(new Transaction(TransactionType.TRANSFER, amount, from, toStr, false, message));
+            System.out.println("Перевод не удался: " + message);
             return false;
         }
         boolean success = fromAccount.transfer(toAccount, amount);
-        transactions.add(new Transaction(TransactionType.TRANSFER, amount, from, to, success, success ? "OK" : "Transfer failed"));
-        if (success) System.out.println("Transferred " + amount + " from " + from + " to " + to);
+        String message = success ? "УСПЕШНО" : "Перевод не удался";
+        transactions.add(new Transaction(TransactionType.TRANSFER, amount, from, toStr, success, message));
+        if (success) System.out.println("Переведено " + amount + " с " + from + " на " + toStr);
+        else System.out.println("Перевод не удался: " + message);
         return success;
     }
 
     public void printCustomerAccounts(int customerId) {
-        System.out.println("Customer #" + customerId + " accounts:");
+        System.out.println("Счета клиента #" + customerId + ":");
         boolean found = false;
         for (Account account : accounts) {
             if (account.getOwner().getId() == customerId) {
-                System.out.println("  " + account.getAccountNumber() + ": " + account.getBalance());
+                System.out.printf("  %s (%s): %.2f%n", account.getAccountNumber(),
+                        account.getTypeName(), account.getBalance());
                 found = true;
             }
         }
-        if (!found) System.out.println("  No accounts found");
+        if (!found) System.out.println("  Счета не найдены");
     }
 
     public void printTransactions() {
-        System.out.println("Transactions:");
+        System.out.println("История операций:");
         if (transactions.isEmpty()) {
-            System.out.println("  No transactions");
+            System.out.println("  Операций нет");
             return;
         }
         for (Transaction transaction : transactions) {
@@ -109,24 +117,26 @@ public class Bank {
     public void printReport() {
         int debitCount = 0, creditCount = 0;
         double debitBalance = 0, creditBalance = 0;
-        int successCount = 0;
+        int successCount = 0, failedCount = 0;
 
         for (Account account : accounts) {
-            if (account instanceof DebitAccount) {
+            String type = account.getTypeName();
+            if (type.equals("Дебетовый")) {
                 debitCount++;
-                debitBalance += account.getBalance();
-            } else if (account instanceof CreditAccount) {
+                debitBalance += account.getBalanceForReport();
+            } else if (type.equals("Кредитный")) {
                 creditCount++;
-                creditBalance += account.getBalance();
+                creditBalance += account.getBalanceForReport();
             }
         }
 
         for (Transaction transaction : transactions) {
             if (transaction.isSuccess()) successCount++;
+            else failedCount++;
         }
 
-        System.out.println("Debit accounts: " + debitCount + ", total: " + String.format("%.2f", debitBalance));
-        System.out.println("Credit accounts: " + creditCount + ", total: " + String.format("%.2f", creditBalance));
-        System.out.println("Successful: " + successCount + "/" + transactions.size());
+        System.out.printf("Дебетовые счета: %d, итого: %.2f%n", debitCount, debitBalance);
+        System.out.printf("Кредитные счета: %d, итого: %.2f%n", creditCount, creditBalance);
+        System.out.printf("Операций: %d успешных / %d неудачных%n", successCount, failedCount);
     }
 }

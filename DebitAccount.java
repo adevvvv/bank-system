@@ -5,8 +5,15 @@ public class DebitAccount extends Account {
 
     @Override
     public boolean withdraw(double amount) {
-        if (amount <= 0 || getBalance() < amount) return false;
-        setBalance(getBalance() - amount);
+        if (amount <= 0) return false;
+        double currentBalance = getBalance();
+        if (currentBalance < amount) return false;
+        setBalance(currentBalance - amount);
         return true;
     }
+
+    @Override
+    public String getTypeName() { return "Дебетовый"; }
+    @Override
+    public double getBalanceForReport() { return getBalance(); }
 }

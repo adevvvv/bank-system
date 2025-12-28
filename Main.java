@@ -1,86 +1,89 @@
+import java.io.PrintStream;
+import java.io.UnsupportedEncodingException;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         Bank bank = new Bank();
         Scanner scanner = new Scanner(System.in);
-        int choice;
+        int choice = 0;
 
-        System.out.println("Welcome to BMSTU Bank!");
+        System.out.println("Добро пожаловать в Банк МГТУ!");
 
         do {
             printMenu();
-            System.out.print("Choice (1-10): ");
+            System.out.print("Выбор (1-10): ");
 
             try {
-                choice = scanner.nextInt();
-                scanner.nextLine();
+                choice = Integer.parseInt(scanner.nextLine().trim());
 
                 switch (choice) {
                     case 1 -> {
-                        System.out.print("Customer name: ");
-                        bank.createCustomer(scanner.nextLine());
+                        System.out.print("ФИО клиента: ");
+                        bank.createCustomer(scanner.nextLine().trim());
                     }
                     case 2 -> {
-                        System.out.print("Customer ID: ");
-                        Customer customer = bank.findCustomer(scanner.nextInt());
-                        scanner.nextLine();
+                        System.out.print("ID клиента: ");
+                        int custId = Integer.parseInt(scanner.nextLine().trim());
+                        Customer customer = bank.findCustomer(custId);
                         if (customer != null) {
                             bank.openDebitAccount(customer);
                         } else {
-                            System.out.println("Customer not found");
+                            System.out.println("Клиент не найден");
                         }
                     }
                     case 3 -> {
-                        System.out.print("Customer ID: ");
-                        int customerId = scanner.nextInt();
-                        System.out.print("Credit limit: ");
-                        double limit = scanner.nextDouble();
-                        scanner.nextLine();
-                        Customer creditCustomer = bank.findCustomer(customerId);
+                        System.out.print("ID клиента: ");
+                        int custId3 = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Кредитный лимит: ");
+                        double limit = Double.parseDouble(scanner.nextLine().trim());
+                        Customer creditCustomer = bank.findCustomer(custId3);
                         if (creditCustomer != null) {
                             bank.openCreditAccount(creditCustomer, limit);
                         } else {
-                            System.out.println("Customer not found");
+                            System.out.println("Клиент не найден");
                         }
                     }
                     case 4 -> {
-                        System.out.print("Account number: ");
-                        String accountNumber = scanner.nextLine();
-                        System.out.print("Amount: ");
-                        bank.deposit(accountNumber, scanner.nextDouble());
-                        scanner.nextLine();
+                        System.out.print("Номер счета: ");
+                        String accountNumber = scanner.nextLine().trim();
+                        System.out.print("Сумма: ");
+                        double amount = Double.parseDouble(scanner.nextLine().trim());
+                        bank.deposit(accountNumber, amount);
                     }
                     case 5 -> {
-                        System.out.print("Account number: ");
-                        String withdrawAccount = scanner.nextLine();
-                        System.out.print("Amount: ");
-                        bank.withdraw(withdrawAccount, scanner.nextDouble());
-                        scanner.nextLine();
+                        System.out.print("Номер счета: ");
+                        String withdrawAccount = scanner.nextLine().trim();
+                        System.out.print("Сумма: ");
+                        double amount5 = Double.parseDouble(scanner.nextLine().trim());
+                        bank.withdraw(withdrawAccount, amount5);
                     }
                     case 6 -> {
-                        System.out.print("From account: ");
-                        String fromAccount = scanner.nextLine();
-                        System.out.print("To account: ");
-                        String toAccount = scanner.nextLine();
-                        System.out.print("Amount: ");
-                        bank.transfer(fromAccount, toAccount, scanner.nextDouble());
-                        scanner.nextLine();
+                        System.out.print("Со счета: ");
+                        String fromAccount = scanner.nextLine().trim();
+                        System.out.print("На счет: ");
+                        String toAccount = scanner.nextLine().trim();
+                        System.out.print("Сумма: ");
+                        double amount6 = Double.parseDouble(scanner.nextLine().trim());
+                        bank.transfer(fromAccount, toAccount, amount6);
                     }
                     case 7 -> {
-                        System.out.print("Customer ID: ");
-                        bank.printCustomerAccounts(scanner.nextInt());
-                        scanner.nextLine();
+                        System.out.print("ID клиента: ");
+                        int custId7 = Integer.parseInt(scanner.nextLine().trim());
+                        bank.printCustomerAccounts(custId7);
                     }
                     case 8 -> bank.printTransactions();
                     case 9 -> bank.printReport();
-                    case 10 -> System.out.println("Thank you for using BMSTU Bank!");
-                    default -> System.out.println("Please select a number from 1 to 10");
+                    case 10 -> {
+                        System.out.println("Спасибо за использование Банка МГТУ!");
+                        break;
+                    }
+                    default -> System.out.println("Выберите число от 1 до 10");
                 }
+            } catch (NumberFormatException e) {
+                System.out.println("Неверный ввод! Используйте числа.");
             } catch (Exception e) {
-                System.out.println("Invalid input! Please use numbers.");
-                scanner.nextLine();
-                choice = 0;
+                System.out.println("Ошибка: " + e.getMessage());
             }
 
         } while (choice != 10);
@@ -90,18 +93,18 @@ public class Main {
 
     static void printMenu() {
         System.out.println("\n" + "═".repeat(50));
-        System.out.println("BMSTU BANK");
+        System.out.println("БАНК МГТУ");
         System.out.println("═".repeat(50));
-        System.out.println("1. Create customer");
-        System.out.println("2. Open debit account");
-        System.out.println("3. Open credit account");
-        System.out.println("4. Deposit");
-        System.out.println("5. Withdraw");
-        System.out.println("6. Transfer");
-        System.out.println("7. Customer accounts");
-        System.out.println("8. Transactions");
-        System.out.println("9. Bank report");
-        System.out.println("10. Exit");
+        System.out.println("1. Создать клиента");
+        System.out.println("2. Открыть дебетовый счет");
+        System.out.println("3. Открыть кредитный счет");
+        System.out.println("4. Пополнить");
+        System.out.println("5. Снять");
+        System.out.println("6. Перевести");
+        System.out.println("7. Счета клиента");
+        System.out.println("8. Транзакции");
+        System.out.println("9. Отчет банка");
+        System.out.println("10. Выход");
         System.out.println("═".repeat(50));
     }
 }

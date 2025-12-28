@@ -24,9 +24,10 @@ public class Transaction {
     @Override
     public String toString() {
         return String.format("[%s] %s %.2f %s->%s %s",
-                timestamp.toString().substring(11,16), type, amount,
-                fromAccountNumber!=null?fromAccountNumber:"-",
-                toAccountNumber!=null?toAccountNumber:"-",
+                timestamp.toString().substring(0, 16),
+                type, amount,
+                fromAccountNumber != null ? fromAccountNumber : "-",
+                toAccountNumber != null ? toAccountNumber : "-",
                 success ? "OK" : message);
     }
 
