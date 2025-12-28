@@ -1,18 +1,28 @@
-public class Main {
+public class Main{
     public static void main(String[] args) {
-        Customer owner = new Customer("Тестовый клиент");
+        Bank bank = new Bank();
 
-        DebitAccount debit = new DebitAccount("DB1000", owner);
-        CreditAccount credit = new CreditAccount("CR1001", owner, 10000);
+        // 1. Создание клиентов
+        Customer c1 = bank.createCustomer("Иван Иванов");
+        Customer c2 = bank.createCustomer("Петр Петров");
 
-        System.out.println("Debit deposit: " + debit.deposit(500));
-        System.out.println("Debit balance: " + debit.getBalance());
-        System.out.println("Debit withdraw OK: " + debit.withdraw(200));
-        System.out.println("Debit withdraw FAIL: " + debit.withdraw(400));
-        System.out.println("Debit final balance: " + debit.getBalance());
+        // 2. Открытие счетов
+        bank.openDebitAccount(c1);
+        bank.openCreditAccount(c2, 5000);
 
-        System.out.println("\nCredit deposit: " + credit.deposit(1000));
-        System.out.println("Credit withdraw over limit: " + credit.withdraw(12000));
-        System.out.println("Credit balance: " + credit.getBalance());
+        // 3. Операции
+        bank.deposit("DB1000", 1000);
+        bank.withdraw("DB1000", 300);
+        bank.deposit("CR1001", 2000);
+
+        // 4. Отчеты
+        System.out.println("\n=== Customer #1 Accounts ===");
+        bank.printCustomerAccounts(c1.getId());
+
+        System.out.println("\n=== All Transactions ===");
+        bank.printTransactions();
+
+        System.out.println("\n=== Bank Report ===");
+        bank.printReport();
     }
 }

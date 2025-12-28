@@ -29,4 +29,8 @@ public class Transaction {
                 toAccountNumber!=null?toAccountNumber:"-",
                 success ? "OK" : message);
     }
+
+    public boolean isSuccess() {
+        return success;
+    }
 }
