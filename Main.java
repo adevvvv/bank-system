@@ -1,10 +1,17 @@
 public class Main {
     public static void main(String[] args) {
+        Customer owner = new Customer("Тестовый клиент");
 
-        Customer c1 = new Customer("Иван Иванов");
-        Customer c2 = new Customer("Петр Петров");
+        DebitAccount debit = new DebitAccount("DB1000", owner);
+        CreditAccount credit = new CreditAccount("CR1001", owner, 10000);
 
-        System.out.println(c1.getFullName() + " ID: " + c1.getId());
-        System.out.println(c2.getFullName() + " ID: " + c2.getId());
+        System.out.println("Debit deposit: " + debit.deposit(500));
+        System.out.println("Debit balance: " + debit.getBalance());
+        System.out.println("Debit withdraw OK: " + debit.withdraw(200));
+        System.out.println("Debit withdraw FAIL: " + debit.withdraw(400));
+
+        System.out.println("Credit deposit: " + credit.deposit(1000));
+        System.out.println("Credit withdraw over limit: " + credit.withdraw(12000));
+        System.out.println("Credit balance: " + credit.getBalance());
     }
 }
