@@ -1,6 +1,6 @@
 public abstract class Account {
     private final String accountNumber;
-    protected double balance;
+    private double balance;
     private final Customer owner;
 
     protected Account(String accountNumber, Customer owner) {
@@ -28,6 +28,9 @@ public abstract class Account {
     }
 
     public double getBalance() { return balance; }
+    public final void setBalance(double newBalance) {
+        this.balance = newBalance;
+    }
     public String getAccountNumber() { return accountNumber; }
     public Customer getOwner() { return owner; }
 }

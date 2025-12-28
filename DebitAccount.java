@@ -6,7 +6,7 @@ public class DebitAccount extends Account {
     @Override
     public boolean withdraw(double amount) {
         if (amount <= 0 || getBalance() < amount) return false;
-        balance -= amount;
+        setBalance(getBalance() - amount);
         return true;
     }
 }
